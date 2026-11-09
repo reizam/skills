@@ -1,12 +1,13 @@
 # Charges
 
-One section per count. Read only the section you were convened for.
+One section per count. Try each seated count under its own section, one at a
+time.
 
 ## What every juror owes
 
-Report your own count. What you notice outside it, you leave to the juror who
-holds it — a stray finding is struck on arrival and costs the court the reading
-you did not do on your own charge.
+Report each finding under the count whose section it answers, and close a
+count before opening the next: a count tried while another is still open gets
+the reading of neither.
 
 **Refute before you report.** For each candidate, spend a real attempt on the
 argument that it is wrong: find the guard elsewhere that already covers it, the

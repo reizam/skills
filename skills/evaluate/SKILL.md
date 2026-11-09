@@ -1,22 +1,19 @@
 ---
 name: evaluate
-description: Use when a pull request, an unpushed branch, or a written spec must be tried before it is trusted — sealed jurors, one per count the target calls for, instructed in parallel, one ranked verdict, nothing written to the code.
+description: Use when a pull request, an unpushed branch, or a written spec must be tried before it is trusted — one juror subagent tries every count the target calls for, one at a time, and returns one ranked verdict, nothing written to the code.
 ---
 
 # Evaluate
 
-The work is the accused. Each juror instructs one count, in isolation, and
-the court returns a single ranked verdict. Nothing is committed, no issue is
-filed, no line is fixed: the tribunal judges and reports.
+The work is the accused. One juror, a single subagent from a fresh context,
+tries it count by count and returns a single ranked verdict. Nothing is
+committed, no issue is filed, no line is fixed: the trial judges and reports.
 
 Across four review tools and 617 findings, 93.4% were raised by exactly one
-reviewer: coverage comes from cloistering the counts, not from more eyes on the
-same one. So a juror reports its own count alone, and a finding raised by one
-juror stands on its own evidence.
-
-When only one subagent can be spent on the trial — a loop iteration, a small
-target — convene the single-juror form in [`SOLO.md`](SOLO.md) beside this file instead of §2;
-the dossier and the deliberation are the same.
+reviewer: findings come from reading each count on its own, not from a general
+look. The juror pays for that by **sequence**: it closes each count, its return
+written, before opening the next, so a later count cannot quietly absorb an
+earlier one.
 
 ## 1. Instruct the dossier
 
@@ -27,8 +24,8 @@ mutation report for the diff. What it leaves out falls back to: the forge's own
 CLI (`gh` on GitHub, `glab` on GitLab), `AGENTS.md` and `CLAUDE.md` as rule
 files, the screen definition in §2, and no mutation report.
 
-Freeze one target and build the dossier every juror will read. The three
-targets differ only in how the dossier is assembled:
+Freeze one target and build the dossier the juror will read. The three targets
+differ only in how the dossier is assembled:
 
 - **A pull request** — its description and bot comments, its diff, and the
   head SHA. Record the head SHA: a new head voids the trial.
@@ -37,48 +34,48 @@ targets differ only in how the dossier is assembled:
 - **A spec or plan** — the document, plus the code it claims to change, read at
   the default branch.
 
-Add the originating issue when there is one, and the project's rule files with
-whatever they point at for the surface being touched.
+Add the originating issue when there is one, with its acceptance criteria and
+every ruling on it (a ruling outranks the section it contradicts), and the
+project's rule files with whatever they point at for the surface being touched.
+Add whatever the convener hands over: an approved mockup, a reproduction, the
+paths a person must approve, the data that must never be quoted.
 
-Then **map the change** once, so no juror pays for it again:
+Then **map the change** once, so the juror does not pay for it per count:
 
 - each changed file with its callers, found by searching its exported names;
 - the test files that import a changed file or that the diff touches — files
   named one by one, never a directory or a whole package;
 - the head's CI checks, when they ran.
 
-Write the dossier and its map to one file in the scratchpad and pass its path
-to every juror, so every juror tries the same frozen thing. A juror starts from
-the map and widens only where its own count leads.
+Write the dossier and its map to one file in the scratchpad. The juror starts
+from the map and widens only where a count leads.
 
-## 2. Convene the jury
+## 2. Seat the counts
 
-The jury is read off the target: a count sits when its row below says so, and
-every juror that sits is dispatched in a **single message**, one subagent
-each, so they run concurrently and none can see another's reasoning. A count
-that sits with no material returns *nothing to charge*, which is cheap and is a
-real answer. A count that does not sit is named in the verdict as *not
-convened*, with the row that kept it out.
+A count sits when its row below says so. A count that sits with no material
+returns *nothing to charge*, which is cheap and is a real answer. A count that
+does not sit is named in the verdict as *not convened*, with the row that kept
+it out.
 
 A target **has a screen** when it changes code that renders what a person
 sees: a component, a hook or store a component reads, a page, a style, a
-locale. Where the adapter lists screen paths, read them there. A target is **screen-only** when every
-file it changes, tests aside, is screen code. On a spec, read both off the
-code it claims to change.
+locale. Where the adapter lists screen paths, read them there. A target is
+**screen-only** when every file it changes, tests aside, is screen code. On a
+spec, read both off the code it claims to change.
 
 | Count | What it prosecutes | Sits on |
 |---|---|---|
-| `coherence` | the diff against the patterns already in the code and the project's stated rules | every target |
 | `omission` | what the work should have touched and did not | every target |
-| `proof` | whether the test fails without the change | its trigger |
-| `experience` | what a person meets on the screen: states, keyboard, focus, copy, theme | a target with a screen |
-| `concurrency` | two things happening at once: the race, the stale read, the double write | its trigger |
-| `performance` | the cost per request, per record, per render: the unbounded query, the re-render, the extra round trip, the heavy import | its trigger |
-| `state-of-the-art` | the deprecated API, the idiom the upstream docs retired | every target but a screen-only one |
-| `blast-radius` | tenancy, permissions, visibility, migrations, rollback | every target; a screen-only one when it gates on a permission or a visibility |
-| `surface` | secrets, injection, the authorization the change exposes | its trigger |
+| `coherence` | the diff against the patterns already in the code and the project's stated rules | every target |
 | `dry` | what this rebuilds that the codebase already has | every target |
 | `elegance` | the abstraction nobody needed, the flexibility no caller uses | every target |
+| `blast-radius` | tenancy, permissions, visibility, migrations, rollback | every target; a screen-only one when it gates on a permission or a visibility |
+| `concurrency` | two things happening at once: the race, the stale read, the double write | its trigger |
+| `surface` | secrets, injection, the authorization the change exposes | its trigger |
+| `performance` | the cost per request, per record, per render: the unbounded query, the re-render, the extra round trip, the heavy import | its trigger |
+| `state-of-the-art` | the deprecated API, the idiom the upstream docs retired | every target but a screen-only one |
+| `experience` | what a person meets on the screen: states, keyboard, focus, copy, theme | a target with a screen |
+| `proof` | whether the test fails without the change | its trigger |
 
 A trigger is something the target **does**, read from its files:
 
@@ -108,36 +105,36 @@ targets the findings about focus, keyboard, translations and states were
 scattered across `omission` and `coherence`, which is the reading
 `experience` now owns.
 
-Each juror's prompt carries the dossier path, its own count name, and this
-instruction: read your section of the `CHARGES.md` beside this skill and return
-only that section's verdict shape. The president reads none of them.
+## 3. Convene the juror
 
-Give `dry` and `elegance` the largest model available. They are the two counts
-that pay for judgment rather than for looking, and a fast tier spends the call
-without buying it.
+Dispatch one subagent, on the largest model available: `dry` and `elegance`
+pay for judgment rather than for looking, and a fast tier spends the call
+without buying it. Give it the dossier path, the seated counts in the order of
+the table above, any narrowing of `proof` you allow, and the brief in
+[`SOLO.md`](SOLO.md) beside this file. A later round, a head that answers an
+earlier verdict, takes the later-round brief in the same file instead.
 
-## 3. Deliberate
+## 4. Deliberate
 
-The president receives the returns and does four things:
+Read the return and:
 
-- **Strike what left its lane, and what is paraphrased.** A finding outside
-  the juror's own count was made without the dossier reading that count
-  demands. A finding whose evidence is a summary of the code rather than the
-  code has no evidence.
-- **Merge the overlaps.** When two counts land on the same lines from different
-  angles, keep the higher rank and name both angles in one entry.
-- **Keep the singletons.** One juror is sufficient authority. Corroboration
-  raises rank; its absence never removes a finding.
-- **Rank** each entry on the ladder in `CHARGES.md` (*The rank ladder*). A
+- **Strike what is paraphrased.** A finding whose evidence summarises the code
+  rather than quoting it, or running it, has no evidence.
+- **Move what sits under the wrong count** to the count it belongs to, and keep
+  it there once.
+- **Keep the singletons.** One count is sufficient authority; corroboration
+  raises rank, its absence never removes a finding.
+- **Rank** each entry on the ladder in `CHARGES.md` (*The rank ladder*). The
   juror's line on why a lower rung tempted it is the only ground for lowering.
 
-## 4. Return the verdict
+## 5. Return the verdict
 
 One document, ranked, findings first, each entry in the shape `CHARGES.md`
 prescribes. Close with the frozen target — head SHA or merge-base — the
 counts that returned nothing to charge, and the counts not convened with the
 row that kept each out, named one by one.
 
-The trial is complete when every count that sat has returned and every surviving
-finding carries an executable command or a quoted excerpt as its evidence. The
-ruling on what to do with the verdict belongs to whoever convened the court.
+**Go** is no `blocking` and no `to fix`. The trial is complete when every count
+that sat has returned and every surviving finding carries an executable
+command or a quoted excerpt as its evidence. The ruling on what to do with the
+verdict belongs to whoever convened the court.
